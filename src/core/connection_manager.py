@@ -8,6 +8,7 @@ import json
 import time
 import uuid
 from typing import Dict, Any, List, Optional, Tuple, Set
+from fastapi import WebSocketDisconnect
 from websockets.server import WebSocketServerProtocol
 from websockets.exceptions import ConnectionClosed
 from ..utils.logger import get_logger
@@ -219,7 +220,7 @@ class ConnectionManager:
             await mcp_conn.websocket.send_text(message_str)
             logger.debug(f"消息已转发给MCP服务器 {agent_id} (UUID: {mcp_connection_uuid}): {message_str}")
             return True
-        except ConnectionClosed:
+        except (ConnectionClosed, WebSocketDisconnect):
             logger.warning(f"MCP服务器连接已关闭: {agent_id} (UUID: {mcp_connection_uuid})")
             await self.unregister_mcp_server_connection(agent_id, mcp_connection_uuid)
             return False
@@ -251,7 +252,7 @@ class ConnectionManager:
                 f"消息已转发给小智端 {robot_conn.agent_id} (UUID: {connection_uuid}): {message_str}"
             )
             return True
-        except ConnectionClosed:
+        except (ConnectionClosed, WebSocketDisconnect):
             logger.warning(f"小智端连接已关闭: {connection_uuid}")
             await self.unregister_robot_connection(connection_uuid)
             return False
@@ -468,4 +469,3 @@ class ConnectionManager:
 
 # 全局连接管理器实例
 connection_manager = ConnectionManager()
-
