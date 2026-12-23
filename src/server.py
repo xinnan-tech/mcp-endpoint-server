@@ -198,6 +198,7 @@ async def websocket_robot_endpoint(websocket: WebSocket):
     if not agent_id:
         return
 
+    connection_uuid = None
     try:
         # 注册连接并获取UUID
         connection_uuid = await connection_manager.register_robot_connection(
@@ -221,8 +222,9 @@ async def websocket_robot_endpoint(websocket: WebSocket):
     except Exception as e:
         logger.error(f"处理小智端连接时发生错误: {e}")
     finally:
-        await connection_manager.unregister_robot_connection(connection_uuid)
-        logger.info(f"小智端连接已关闭: {agent_id} (UUID: {connection_uuid})")
+        if connection_uuid is not None:
+            await connection_manager.unregister_robot_connection(connection_uuid)
+            logger.info(f"小智端连接已关闭: {agent_id} (UUID: {connection_uuid})")
 
 
 def signal_handler(signum, frame):
